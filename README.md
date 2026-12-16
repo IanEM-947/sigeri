@@ -76,7 +76,7 @@ Todos los nombres, documentos, cuentas y tasas son ficticios. No usar datos pers
 Se usó Claude (Anthropic) como apoyo en la generación de código, pruebas y documentación.
 
 ## Video de demostración
-El video de la demostración (menos de 5 minutos) se publica aquí: *(pegar el enlace del video)*.
+El video de la demostración (3 min 39 s) está en este mismo repositorio: [video/SIGERI_demo.mp4](video/SIGERI_demo.mp4). Se reproduce al abrirlo en GitHub.
 
 ## Equipo
 Proyecto del curso Gestión de Proyectos (070182), Universidad Nacional de Juliaca, 2026-2.
