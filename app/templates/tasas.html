@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Tasas de cambio{% endblock %}
+{% block contenido %}
+<h2>Tasas de cambio vigentes</h2>
+{% if g.user.rol=='administrador' %}<div class="caja"><h3>Actualizar tasa de un par</h3><form method="post" class="rejilla-form">{{ csrf() }}
+<label>Moneda origen<select name="origen_id">{% for m in monedas %}<option value="{{ m.id }}">{{ m.codigo }}</option>{% endfor %}</select></label>
+<label>Moneda destino<select name="destino_id">{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if loop.index==2 }}>{{ m.codigo }}</option>{% endfor %}</select></label>
+<label>Tasa de mercado<input name="tasa_ref" inputmode="decimal" required></label>
+<label>Tasa ofrecida<input name="tasa" inputmode="decimal" required></label>
+<label>Comisión (%)<input name="comision_pct" value="2" required></label>
+<button>Guardar</button></form></div>{% endif %}
+<div class="caja tabla"><table><tr><th>Par</th>{% if g.user.rol in ('administrador','socio') %}<th class="num">Tasa mercado</th>{% endif %}<th class="num">Tasa ofrecida</th><th class="num">Comisión</th><th>Actualizada</th><th>Por</th></tr>
+{% for t in filas %}<tr><td><b>{{ t.o }} → {{ t.d }}</b></td>{% if g.user.rol in ('administrador','socio') %}<td class="num">{{ t.tasa_ref|tasa }}</td>{% endif %}<td class="num">{{ t.tasa|tasa }}</td><td class="num">{{ t.comision_pct }} %</td><td>{{ t.creado_en|fecha }}</td><td>{{ t.usuario }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

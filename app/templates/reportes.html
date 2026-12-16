@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block contenido %}
+{% set ayuda = {'ganancias':'Cuánto se ganó por día o por mes.','corredores':'Entre qué países se envía más.','comisiones':'Cuánto le toca a cada publicista.','clientes':'Quiénes envían más.','saldos':'Cuánto entró, salió y quedó en cada moneda.'} %}
+<h2>Reportes</h2><div class="caja"><ul class="indice">{% for k,v in visibles.items() %}<li><a href="{{ url_for('reportes.ver', nombre=k) }}"><b>{{ v }}</b><span>{{ ayuda.get(k, '') }}</span><i>Abrir</i></a></li>{% endfor %}</ul></div>
+{% endblock %}

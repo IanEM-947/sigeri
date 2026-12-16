@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h2>Bitácora de operaciones</h2>
+<div class="caja"><form class="acciones"><label>Usuario, entidad o acción<input name="q" value="{{ q }}"></label><button>Buscar</button></form></div>
+<div class="caja tabla"><table><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr>
+{% for b in filas %}<tr><td>{{ b.fecha|fecha }}</td><td>{{ b.usuario }}</td><td>{{ b.accion }}</td><td>{{ b.entidad }} {{ b.entidad_id or '' }}</td><td>{{ b.detalle }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

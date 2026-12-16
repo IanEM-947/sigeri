@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}SIGERI{% endblock %} · SIGERI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body class="{{ 'dentro' if g.user else 'fuera' }}">
+{% from "_m.html" import icono %}
+{% macro campo_csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% if g.user %}
+{% set rol = g.user.rol %}
+{% macro enlace(ep, texto, bp, ic) %}<a href="{{ url_for(ep) }}" class="{{ 'activo' if request.endpoint == ep or (bp and request.blueprint == bp) }}">{{ icono(ic) }}{{ texto }}</a>{% endmacro %}
+<header class="cabecera"><div>
+  <a class="marca" href="{{ url_for('panel.inicio') }}">SIGERI</a>
+  <nav class="menu">
+  {{ enlace('panel.inicio', 'Panel', None, 'panel') }}
+  {% if rol != 'socio' %}{{ enlace('remesas.lista', 'Remesas', 'remesas', 'remesas') }}{{ enlace('clientes.lista', 'Clientes', 'clientes', 'clientes') }}{% endif %}
+  {{ enlace('config.tasas', 'Tasas', None, 'tasas') }}
+  {% if rol != 'publicista' %}{{ enlace('caja.inicio', 'Caja', 'caja', 'caja') }}{% endif %}
+  {{ enlace('reportes.indice', 'Reportes', 'reportes', 'reportes') }}
+  {% if rol == 'administrador' %}
+    <details class="{{ 'activo' if request.endpoint in ('config.catalogos','config.reglas','config.usuarios','config.bitacora') }}"><summary>{{ icono('catalogos') }}Configurar</summary>
+    <div class="desplegable"><a href="{{ url_for('config.catalogos') }}">Catálogos</a><a href="{{ url_for('config.reglas') }}">Reglas de comisión</a><a href="{{ url_for('config.usuarios') }}">Usuarios</a><a href="{{ url_for('config.bitacora') }}">Bitácora</a></div></details>
+  {% endif %}
+  </nav>
+  {% if rol != 'socio' %}<form class="buscador" action="{{ url_for('panel.buscar') }}" role="search"><input name="q" maxlength="40" placeholder="Buscar remesa o cliente" aria-label="Buscar remesa o cliente" autocomplete="off"></form>{% endif %}
+  <div class="yo"><details><summary aria-label="Tu cuenta"><span class="avatar">{{ g.user.nombre[0]|upper }}</span><span><b>{{ g.user.nombre }}</b><small>{{ rol|capitalize }}</small></span></summary>
+    <div class="desplegable"><a href="{{ url_for('auth.cambiar_clave') }}">Cambiar contraseña</a>
+    <form method="post" action="{{ url_for('auth.salir') }}">{{ campo_csrf() }}<button>Cerrar sesión</button></form></div></details></div>
+</div></header>
+<main>
+  {% for cat, m in get_flashed_messages(with_categories=true) %}<div class="msg {{ cat }}" role="alert">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+{% else %}
+<section class="portada">
+  <div><h1>Cada envío, de principio a fin.</h1>
+  <p>Cotiza, cobra, convierte y entrega sin perder el rastro de ningún sol, bolívar, peso o euro.</p></div>
+  <svg class="mapa" viewBox="0 0 600 330" role="img" aria-label="Rutas entre Perú, Venezuela, Colombia, España y USDT">
+    <path id="r1" d="M90 250C150 120 250 90 330 120"/><path d="M90 250C190 300 280 270 330 215"/><path d="M330 120C390 40 470 40 520 90"/>
+    <path d="M330 215C420 290 490 260 520 215"/><path d="M330 120V215"/>
+    <circle cx="90" cy="250" r="9"/><circle cx="330" cy="120" r="9"/><circle cx="330" cy="215" r="9"/><circle cx="520" cy="90" r="9"/><circle cx="520" cy="215" r="9"/>
+    <circle class="viajero" r="8"><animateMotion dur="4.5s" repeatCount="indefinite" path="M90 250C150 120 250 90 330 120C390 40 470 40 520 90"/></circle>
+    <text x="68" y="282">Perú</text><text x="285" y="98">Venezuela</text><text x="344" y="220">Colombia</text><text x="488" y="64">España</text><text x="494" y="248">USDT</text>
+  </svg>
+  <p>Sistema Integrado de Gestión de Remesas Internacionales</p>
+</section>
+<main class="acceso">
+  <span class="marca">SIGERI</span>
+  {% for cat, m in get_flashed_messages(with_categories=true) %}<div class="msg {{ cat }}" role="alert">{{ m }}</div>{% endfor %}
+  {% block acceso %}{% endblock %}
+</main>
+{% endif %}
+<button type="button" id="chat-abrir" aria-controls="chat" aria-expanded="false">{{ icono('chat') }} Ayuda</button>
+<section id="chat" hidden aria-label="Asistente de ayuda" data-url="{{ url_for('asistente.responder') }}" data-usuario="{{ g.user.usuario if g.user else '' }}" data-csrf="{{ csrf_token() }}">
+  <div class="chat-cab"><div><b>Asistente SIGERI</b><small>Pregúntame lo que necesites</small></div><button type="button" id="chat-cerrar" aria-label="Cerrar">✕</button></div>
+  <div id="chat-lista" aria-live="polite"></div><div id="chat-sugerencias"></div>
+  <form id="chat-form"><input id="chat-texto" maxlength="200" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta"><button>Enviar</button></form>
+</section>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Ingreso{% endblock %}
+{% block acceso %}
+<h2>Ingresa a tu cuenta</h2>
+<div class="caja"><form method="post">{{ csrf() }}
+  <label>Usuario<input name="usuario" required autofocus autocomplete="username"></label>
+  <label>Contraseña<input type="password" name="clave" required autocomplete="current-password"></label>
+  <button>Ingresar</button>
+  <a href="{{ url_for('auth.recuperar') }}">¿Olvidó su contraseña?</a>
+</form></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>{{ titulo }}</h2><div class="acciones">
+<a class="btn verde" href="{{ url_for('reportes.ver', nombre=nombre, formato='xlsx', **args) }}">Exportar Excel</a>
+<a class="btn rojo" href="{{ url_for('reportes.ver', nombre=nombre, formato='pdf', **args) }}">Exportar PDF</a></div></div>
+<div class="caja"><form class="acciones">
+<label>Desde<input type="date" name="desde" value="{{ f.desde }}"></label><label>Hasta<input type="date" name="hasta" value="{{ f.hasta }}"></label>
+<label>Moneda<select name="moneda"><option value="">Todas</option>{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if f.moneda==m.id }}>{{ m.codigo }}</option>{% endfor %}</select></label>
+{% if nombre != 'saldos' %}<label>País destino<select name="destino"><option value="">Todos</option>{% for p in paises %}<option value="{{ p.id }}" {{ 'selected' if f.destino==p.id }}>{{ p.nombre }}</option>{% endfor %}</select></label>{% endif %}
+{% if nombre == 'ganancias' %}<label>Agrupar por<select name="agrupar"><option value="dia">Día</option><option value="mes" {{ 'selected' if f.agrupar=='mes' }}>Mes</option></select></label>{% endif %}
+<button>Consultar</button></form>
+<p class="nota">{% if nombre=='saldos' %}Movimientos del período y saldo acumulado hasta la fecha final.{% else %}Solo se consideran remesas entregadas.{% endif %}</p></div>
+<div class="caja tabla"><table><tr>{% for c in cab %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for fila in filas %}<tr>{% for v in fila %}<td class="{{ 'num' if v is number }}">{{ texto(v) }}</td>{% endfor %}</tr>
+{% else %}<tr><td colspan="{{ cab|length }}">Sin datos para los filtros elegidos.</td></tr>{% endfor %}</table></div>
+{% endblock %}

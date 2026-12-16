@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}{{ 'Editar' if editar else 'Nuevo' }} cliente{% endblock %}
+{% block contenido %}
+<h2>{{ 'Editar' if editar else 'Nuevo' }} cliente</h2>
+<div class="caja"><form method="post" class="rejilla-form">{{ csrf() }}
+<label>Tipo de documento<select name="tipo_doc">{% for t in tipos %}<option {{ 'selected' if d.tipo_doc==t }}>{{ t }}</option>{% endfor %}</select></label>
+<label>Número<input name="num_doc" value="{{ d.num_doc }}" required></label>
+<label>Nombres y apellidos<input name="nombre" value="{{ d.nombre }}" required></label>
+<label>Teléfono<input name="telefono" value="{{ d.telefono or '' }}"></label>
+<label>País de residencia<select name="pais_id">{% for p in paises %}<option value="{{ p.id }}" {{ 'selected' if d.pais_id==p.id }}>{{ p.nombre }}</option>{% endfor %}</select></label>
+{% if g.user.rol != 'publicista' %}<label>Referido por<select name="publicista_id"><option value="">— Ninguno —</option>{% for p in publicistas %}<option value="{{ p.id }}" {{ 'selected' if d.publicista_id==p.id }}>{{ p.nombre }}</option>{% endfor %}</select></label>{% endif %}
+<button>Guardar</button></form></div>
+{% endblock %}

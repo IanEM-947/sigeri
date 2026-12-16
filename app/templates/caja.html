@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Caja y saldos{% endblock %}
+{% block contenido %}
+<h2>Caja y saldos por moneda y cuenta</h2>
+<div class="caja tabla"><table><tr><th>Cuenta</th><th>Moneda</th><th class="num">Entradas</th><th class="num">Salidas</th><th class="num">Saldo actual</th><th class="num">Mínimo</th></tr>
+{% for c in cuentas %}<tr class="{{ '' if c.activo else 'inactivo' }}"><td><a href="{{ url_for('caja.inicio', cuenta=c.id) }}">{{ c.nombre }}</a></td><td>{{ c.moneda }}</td><td class="num">{{ c.entradas_c|dinero }}</td><td class="num">{{ c.salidas_c|dinero }}</td><td class="num"><b>{{ c.saldo_c|dinero }}</b>{% if c.saldo_c < c.minimo_c %} <span class="etq anulada">bajo</span>{% endif %}</td><td class="num">{{ c.minimo_c|dinero }}</td></tr>{% endfor %}</table></div>
+{% if g.user.rol in ('administrador','operador') %}<div class="rejilla">
+<div class="caja"><h3>Cambio o traslado entre cuentas</h3><form method="post" action="{{ url_for('caja.transferencia') }}" class="rejilla-form">{{ csrf() }}
+<label>Sale de<select name="desde">{% for c in cuentas if c.activo %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></label>
+<label>Monto que sale<input name="sale" required></label>
+<label>Entra a<select name="hacia">{% for c in cuentas if c.activo %}<option value="{{ c.id }}" {{ 'selected' if loop.index==2 }}>{{ c.nombre }}</option>{% endfor %}</select></label>
+<label>Monto que entra<input name="entra" required></label>
+<label>Concepto<input name="concepto" placeholder="Compra de VES con USDT" required></label><button>Registrar</button></form></div>
+{% if g.user.rol=='administrador' %}<div class="caja"><h3>Movimiento manual</h3><form method="post" action="{{ url_for('caja.ajuste') }}" class="rejilla-form">{{ csrf() }}
+<label>Cuenta<select name="cuenta_id">{% for c in cuentas if c.activo %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></label>
+<label>Tipo<select name="tipo"><option value="entrada">Entrada</option><option value="salida">Salida</option></select></label>
+<label>Monto<input name="monto" required></label><label>Concepto<input name="concepto" required></label><button>Registrar</button></form></div>{% endif %}
+</div>{% endif %}
+<div class="caja tabla"><h3>Últimos movimientos {% if sel %}de la cuenta seleccionada · <a href="{{ url_for('caja.inicio') }}">ver todas</a>{% endif %}</h3>
+<table><tr><th>Fecha</th><th>Cuenta</th><th>Concepto</th><th class="num">Entrada</th><th class="num">Salida</th><th>Usuario</th></tr>
+{% for m in movimientos %}<tr><td>{{ m.fecha|fecha }}</td><td>{{ m.cuenta }}</td><td>{{ m.concepto }}</td><td class="num">{{ m.monto_c|dinero if m.tipo=='entrada' }}</td><td class="num">{{ m.monto_c|dinero if m.tipo=='salida' }}</td><td>{{ m.usuario }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

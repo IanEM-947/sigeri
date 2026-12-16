@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Editar {{ r.codigo }}{% endblock %}
+{% block contenido %}
+<h2>Editar cotización {{ r.codigo }}</h2>
+<div class="caja"><form method="post" class="rejilla-form">{{ csrf() }}
+<label>Monto en {{ r.mon_o }}<input name="monto" value="{{ '%.2f' % (r.monto_c/100) }}" required></label>
+<label>Medio de pago<select name="medio_id">{% for m in medios %}<option value="{{ m.id }}" {{ 'selected' if m.id==r.medio_pago_id }}>{{ m.nombre }}</option>{% endfor %}</select></label>
+<button>Recalcular y guardar</button></form></div>
+{% endblock %}

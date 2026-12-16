@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Nueva remesa{% endblock %}
+{% block contenido %}
+<h2>Nueva remesa</h2>
+<form method="post" id="form-remesa" data-url="{{ url_for('remesas.cotizar') }}" class="cotizador">{{ csrf() }}
+<div class="caja">
+ <h3>¿Quién envía y quién recibe?</h3>
+ <label>Cliente → destinatario<select name="destinatario_id" required><option value="">— Seleccione —</option>
+ {% for d in destinatarios %}<option value="{{ d.id }}" {{ 'selected' if f.get('destinatario_id')==d.id|string }}>{{ d.cliente }} → {{ d.destinatario }} ({{ d.pais }})</option>{% endfor %}</select></label>
+ <h3>¿Cuánto?</h3>
+ <div class="calc">
+  <label>Monto a enviar<span class="campo-monto"><input name="monto" inputmode="decimal" value="{{ f.get('monto','') }}" required>
+   <select name="origen_id" aria-label="Moneda que entrega">{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if f.get('origen_id')==m.id|string or (not f.get('origen_id') and m.codigo=='PEN') }}>{{ m.codigo }}</option>{% endfor %}</select></span></label>
+  <label>Moneda que recibe<span class="campo-monto"><select name="destino_id">{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if f.get('destino_id')==m.id|string or (not f.get('destino_id') and m.codigo=='VES') }}>{{ m.codigo }}</option>{% endfor %}</select></span></label>
+ </div>
+ <label>Medio de pago<select name="medio_id">{% for m in medios %}<option value="{{ m.id }}" {{ 'selected' if f.get('medio_id')==m.id|string }}>{{ m.nombre }}</option>{% endfor %}</select></label>
+</div>
+<aside class="resumen">
+ <h3>Lo que verá el cliente</h3>
+ <div class="llega" aria-live="polite"><small>El destinatario recibe</small><output id="vista-llega">—</output></div>
+ <p id="vista-previa" class="nota">Elija el destinatario y escriba el monto para ver el cálculo.</p>
+ <button class="mango">Registrar cotización</button>
+ <p class="nota">La cotización vale 24 horas.</p>
+</aside>
+</form>
+{% endblock %}

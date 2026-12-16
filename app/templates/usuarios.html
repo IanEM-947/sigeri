@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h2>Usuarios y roles</h2>
+{% if temporal %}<div class="msg ok">Contraseña temporal de <b>{{ temporal[0] }}</b>: <code>{{ temporal[1] }}</code>. Anótela ahora; no volverá a mostrarse.</div>{% endif %}
+<div class="caja"><h3>Nuevo usuario</h3><form method="post" class="rejilla-form">{{ csrf() }}
+<label>Usuario<input name="usuario" required></label><label>Nombre<input name="nombre" required></label>
+<label>Rol<select name="rol">{% for r in ROLES %}<option>{{ r }}</option>{% endfor %}</select></label><button>Crear</button></form></div>
+<div class="caja tabla"><table><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr>
+{% for u in filas %}<tr class="{{ '' if u.activo else 'inactivo' }}"><td>{{ u.usuario }}</td><td>{{ u.nombre }}</td><td>{{ u.rol }}</td><td>{{ 'Activo' if u.activo else 'De baja' }}{% if u.pide_reset %} <span class="etq pago_recibido">pide clave</span>{% endif %}</td><td>
+{% if u.id != g.user.id %}<div class="acciones"><form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ u.id }}"><input type="hidden" name="accion" value="restablecer"><button class="mini">Restablecer clave</button></form>
+<form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ u.id }}"><input type="hidden" name="accion" value="alternar"><button class="mini sec">{{ 'Dar de baja' if u.activo else 'Activar' }}</button></form></div>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

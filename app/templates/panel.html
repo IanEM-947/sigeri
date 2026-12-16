@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "_m.html" import estado, icono with context %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+{% set rol = g.user.rol %}
+<div class="saludo"><div><h2>Hola, {{ g.user.nombre }}</h2>
+<p>{% if kpi.total %}Este mes van {{ kpi.total }} envíos: {{ kpi.entregadas or 0 }} entregados y {{ kpi.en_curso or 0 }} en camino.{% else %}Todavía no hay envíos este mes.{% endif %}</p></div>
+{% if rol != 'socio' %}<div class="acciones"><a class="btn sec" href="{{ url_for('clientes.formulario') }}">Registrar cliente</a>
+<a class="btn mango" href="{{ url_for('remesas.nueva') }}">{{ icono('mas') }}Nueva remesa</a></div>{% endif %}</div>
+
+<div class="boleto {{ 'solo' if rol == 'socio' }}">
+{% if rol != 'socio' %}
+<div><h3>¿Cuánto llega?</h3>
+<form id="calculadora" action="{{ url_for('remesas.nueva') }}" data-url="{{ url_for('remesas.cotizar') }}">
+ <div class="calc">
+  <label>El cliente entrega<span class="campo-monto"><input name="monto" inputmode="decimal" value="200" autocomplete="off">
+   <select name="origen_id" aria-label="Moneda que entrega">{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if m.codigo=='PEN' }}>{{ m.codigo }}</option>{% endfor %}</select></span></label>
+  <label>Quien recibe cobra en<span class="campo-monto"><select name="destino_id" style="width:100%;border-left:0">{% for m in monedas %}<option value="{{ m.id }}" {{ 'selected' if m.codigo=='VES' }}>{{ m.codigo }}</option>{% endfor %}</select></span></label>
+ </div>
+ <div class="llega" aria-live="polite"><small>Le llegan</small><output id="calc-llega">…</output><small id="calc-detalle"></small></div>
+ <button>Registrar este envío</button>
+</form></div>
+{% endif %}
+<div class="talon"><h3>Tasas de ahora</h3>
+<ul class="cambios">{% for t in cambios %}<li><span>1 {{ t.o }} en {{ t.d }}</span><b>{{ t.tasa|tasa }}</b></li>{% else %}<li>Aún no hay tasas.</li>{% endfor %}</ul>
+<p class="nota"><a href="{{ url_for('config.tasas') }}">Ver todas las tasas</a></p></div>
+</div>
+
+<h3>Dónde van los envíos del mes</h3>
+<ol class="tramo">{% for e in flujo %}<li>
+{% if rol != 'socio' %}<a href="{{ url_for('remesas.lista', estado=e) }}"><b>{{ estados.get(e, 0) }}</b>{{ ESTADOS[e] }}</a>
+{% else %}<span class="parada"><b>{{ estados.get(e, 0) }}</b>{{ ESTADOS[e] }}</span>{% endif %}</li>{% endfor %}</ol>
+
+<div class="columnas">
+<div>
+ {% if rol != 'socio' %}<div class="caja tabla"><div class="barra"><h3>Últimas remesas</h3><a href="{{ url_for('remesas.lista') }}">Ver todas</a></div>
+ <table><tr><th>Código</th><th>Cliente</th><th class="num">Monto</th><th>Estado</th></tr>
+ {% for r in recientes %}<tr><td><a href="{{ url_for('remesas.detalle', rid=r.id) }}">{{ r.codigo }}</a></td><td>{{ r.cliente }}</td><td class="num">{{ r.monto_c|dinero }} {{ r.mon_o }}</td><td>{{ estado(r.estado) }}</td></tr>{% endfor %}
+ </table></div>{% endif %}
+ <div class="caja"><h3>Rutas más usadas en 30 días</h3><div class="rutas">
+ {% set tope = corredores|map(attribute='n')|max if corredores else 1 %}
+ {% for c in corredores %}<div><span>{{ c.corredor }}</span><span><i style="width:{{ 100*c.n/tope }}%"></i></span><b>{{ c.n }}</b></div>
+ {% else %}<p class="nota">Aún no hay envíos para comparar.</p>{% endfor %}</div></div>
+</div>
+<div>
+ {% if rol in ('administrador','socio','publicista') %}<div class="caja plata"><h3>{{ 'Tu comisión del mes' if rol=='publicista' else 'Plata del mes' }}</h3>
+ {% if rol == 'publicista' %}<div><span>En dólares</span><b>{{ kpi.comision|dinero }}</b></div>
+ {% else %}<div><span>Ganancia bruta (USD)</span><b>{{ kpi.ganancia|dinero }}</b></div><div><span>Parte del socio (USD)</span><b>{{ kpi.socio|dinero }}</b></div>{% endif %}</div>{% endif %}
+ {% if avisos %}<div class="caja"><h3>Por revisar ({{ avisos|length }})</h3><ul class="avisos">
+ {% for tipo, texto, destino in avisos[:5] %}<li class="{{ tipo }}">{{ texto }}
+  {% if destino[0]=='remesa' %}<a href="{{ url_for('remesas.detalle', rid=destino[1]) }}">Revisar</a>
+  {% elif destino[0]=='vencidas' %}<a href="{{ url_for('remesas.lista', estado='cotizada') }}">Ver</a>
+  {% elif destino[0]=='caja' %}<a href="{{ url_for('caja.inicio') }}">Ver caja</a>
+  {% elif destino[0]=='tasas' %}<a href="{{ url_for('config.tasas') }}">Ver tasas</a>
+  {% else %}<a href="{{ url_for('config.usuarios') }}">Ver usuarios</a>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+ {% if saldos %}<div class="caja tabla"><h3>Dinero en cada cuenta</h3><table><tr><th>Cuenta</th><th class="num">Saldo</th></tr>
+ {% for c in saldos if c.activo %}<tr><td>{{ c.nombre }}</td><td class="num">{{ c.saldo_c|dinero }} {{ c.moneda }}</td></tr>{% endfor %}</table></div>{% endif %}
+</div>
+</div>
+{% endblock %}

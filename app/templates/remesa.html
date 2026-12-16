@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, estado with context %}
+{% block titulo %}{{ r.codigo }}{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>Remesa {{ r.codigo }} {{ estado(r.estado) }}</h2>
+{% if r.estado!='anulada' %}<a class="btn sec" href="{{ url_for('remesas.comprobante', rid=r.id) }}">Comprobante PDF</a>{% endif %}<a class="btn sec" href="{{ repetir }}">Repetir esta remesa</a>
+{% if r.estado=='cotizada' and g.user.rol!='publicista' %}<a class="btn sec" href="{{ url_for('remesas.editar', rid=r.id) }}">Editar cotización</a>{% endif %}</div>
+<div class="envio">
+ <div class="trayecto">
+  <div class="punta"><small>{{ r.cliente }} entrega en {{ r.pais_o }}</small><span class="cifra">{{ r.monto_c|dinero }}<em>{{ r.mon_o }}</em></span></div>
+  <div class="vuelo" aria-hidden="true"></div>
+  <div class="punta"><small>{{ r.destinatario }} recibe en {{ r.pais_d }}</small><span class="cifra">{{ r.destino_c|dinero }}<em>{{ r.mon_d }}</em></span></div>
+ </div>
+ <dl class="datos">
+  <div><dt>Comisión</dt><dd>{{ r.comision_c|dinero }} {{ r.mon_o }}</dd></div><div><dt>Tasa aplicada</dt><dd>{{ r.tasa_aplicada|tasa }}</dd></div>
+  <div><dt>Medio de pago</dt><dd>{{ r.medio }}</dd></div><div><dt>Banco / medio</dt><dd>{{ r.banco }}</dd></div><div><dt>Cuenta</dt><dd>{{ r.cuenta_ben }}</dd></div>
+  <div><dt>Registrada</dt><dd>{{ r.creado_en|fecha }}</dd></div><div><dt>Cliente</dt><dd><a href="{{ url_for('clientes.detalle', cid=r.cliente_id) }}">Ver ficha</a></dd></div>
+ </dl>
+</div>
+{% if r.estado!='anulada' %}{% set pos = flujo.index(r.estado) %}<ol class="recorrido">{% for e in flujo %}<li class="{{ 'hecho' if loop.index0 <= pos }} {{ 'actual' if loop.index0 == pos }}">{{ ESTADOS[e] }}{% for h in historial if h.estado == e %}{% if loop.first %}<small>{{ h.fecha|fecha }}</small>{% endif %}{% endfor %}</li>{% endfor %}</ol>{% endif %}
+{% if g.user.rol=='administrador' %}<div class="caja"><h3>Cuánto deja este envío</h3><dl>
+<dt>Ganancia estimada</dt><dd>{{ r.ganancia_usd_c|dinero }} USD</dd><dt>Comisión publicista</dt><dd>{{ r.com_publicista_usd_c|dinero }} USD</dd><dt>Participación socio</dt><dd>{{ r.part_socio_usd_c|dinero }} USD</dd></dl></div>{% endif %}
+{% if g.user.rol in ('administrador','operador') and (siguiente or puede_anular) %}
+<div class="caja siguiente"><h3>{{ 'Siguiente paso' if siguiente else 'Acciones' }}</h3>
+{% if siguiente %}<form method="post" action="{{ url_for('remesas.estado', rid=r.id) }}" class="acciones">{{ csrf() }}<input type="hidden" name="nuevo" value="{{ siguiente }}">
+{% if siguiente=='pago_recibido' %}<label>Cuenta donde ingresó el pago<select name="cuenta_id">{% for c in cuentas %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></label>{% endif %}
+{% if siguiente=='convertida' %}<label>Cuenta desde la que se pagará<select name="cuenta_id">{% for c in cuentas %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></label>{% endif %}
+<label>{{ 'N.° de operación del envío' if siguiente=='enviada' else 'Nota (opcional)' }}<input name="nota" {{ 'required' if siguiente=='enviada' }}></label>
+<button class="verde">Marcar como «{{ ESTADOS[siguiente] }}»</button></form>{% endif %}
+{% if puede_anular %}<form method="post" action="{{ url_for('remesas.estado', rid=r.id) }}" class="acciones" style="margin-top:12px">{{ csrf() }}<input type="hidden" name="nuevo" value="anulada">
+<label>Motivo de anulación<input name="nota" required></label><button class="rojo" data-confirmar="¿Anular la remesa?">Anular</button></form>{% endif %}
+</div>{% endif %}
+{% if r.estado != 'anulada' %}<div class="caja seguir"><div class="qr-caja">{{ qr|safe }}</div>
+<div><h3>Que el cliente siga su envío desde el celular</h3>
+<p>Al escanear el código se abre una página que se actualiza sola cada vez que usted cambia el estado. No muestra nombres ni montos.</p>
+<p class="acciones"><a class="btn sec" href="{{ url_seg }}" target="_blank" rel="noopener">Abrir en pantalla grande</a></p>
+<p class="nota">Para que los celulares lo abran, deben estar en la misma red que este equipo.</p></div></div>{% endif %}
+<div class="caja tabla"><h3>Quién hizo cada paso</h3><table><tr><th>Fecha y hora</th><th>Estado</th><th>Usuario</th><th>Nota</th></tr>
+{% for h in historial %}<tr><td>{{ h.fecha|fecha }}</td><td>{{ estado(h.estado) }}</td><td>{{ h.usuario }}</td><td>{{ h.nota }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

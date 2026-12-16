@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Reglas de comisión{% endblock %}
+{% block contenido %}
+<h2>Reglas de comisión y participación</h2>
+<div class="caja"><p class="nota">La regla específica de un publicista tiene prioridad sobre la general. La participación del socio sobre «ganancia» se calcula después de descontar la comisión del publicista.</p>
+<form method="post" class="rejilla-form">{{ csrf() }}
+<label>Tipo<select name="tipo"><option value="publicista">Publicista</option><option value="socio">Socio</option></select></label>
+<label>Publicista (solo tipo publicista)<select name="usuario_id"><option value="">Regla general</option>{% for p in publicistas %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}</select></label>
+<label>Base de cálculo<select name="base"><option value="ganancia">Ganancia de la remesa</option><option value="monto">Monto enviado</option></select></label>
+<label>Porcentaje<input name="porcentaje" required></label><button>Guardar regla</button></form></div>
+<div class="caja tabla"><table><tr><th>Tipo</th><th>Aplica a</th><th>Base</th><th class="num">%</th><th>Estado</th><th></th></tr>
+{% for r in filas %}<tr class="{{ '' if r.activo else 'inactivo' }}"><td>{{ r.tipo|capitalize }}</td><td>{{ r.usuario or 'General' }}</td><td>{{ r.base }}</td><td class="num">{{ r.porcentaje }}</td><td>{{ 'Vigente' if r.activo else 'Inactiva' }}</td><td>{% if r.activo %}<form method="post">{{ csrf() }}<input type="hidden" name="accion" value="alternar"><input type="hidden" name="id" value="{{ r.id }}"><button class="mini sec">Desactivar</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

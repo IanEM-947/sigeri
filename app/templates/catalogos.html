@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Catálogos{% endblock %}
+{% block contenido %}
+<h2>Monedas, medios de pago y cuentas</h2>
+{% macro boton(cat, x) %}<form method="post">{{ csrf() }}<input type="hidden" name="catalogo" value="{{ cat }}"><input type="hidden" name="id" value="{{ x.id }}"><input type="hidden" name="accion" value="alternar"><button class="mini sec">{{ 'Dar de baja' if x.activo else 'Activar' }}</button></form>{% endmacro %}
+<div class="rejilla">
+<div class="caja tabla"><h3>Monedas</h3><table><tr><th>Código</th><th>Nombre</th><th>Valor en USD</th><th></th></tr>
+{% for m in monedas %}<tr class="{{ '' if m.activo else 'inactivo' }}"><td>{{ m.codigo }}</td><td>{{ m.nombre }}</td><td><form method="post" class="acciones">{{ csrf() }}<input type="hidden" name="catalogo" value="monedas"><input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="accion" value="referencia"><input name="usd_ref" value="{{ m.usd_ref }}" size="9" aria-label="Valor en USD de {{ m.codigo }}"><button class="mini">✓</button></form></td><td>{{ boton('monedas', m) }}</td></tr>{% endfor %}</table>
+<form method="post" class="rejilla-form">{{ csrf() }}<input type="hidden" name="catalogo" value="monedas"><label>Código<input name="codigo" required></label><label>Nombre<input name="nombre" required></label><label>Valor en USD<input name="usd_ref" required></label><button>Agregar</button></form></div>
+<div class="caja tabla"><h3>Medios de pago</h3><table><tr><th>Nombre</th><th></th></tr>
+{% for m in medios %}<tr class="{{ '' if m.activo else 'inactivo' }}"><td>{{ m.nombre }}</td><td>{{ boton('medios', m) }}</td></tr>{% endfor %}</table>
+<form method="post" class="acciones">{{ csrf() }}<input type="hidden" name="catalogo" value="medios"><label>Nombre<input name="nombre" required></label><button>Agregar</button></form></div>
+<div class="caja tabla"><h3>Cuentas de la empresa</h3><table><tr><th>Nombre</th><th>Moneda</th><th class="num">Saldo mínimo</th><th></th></tr>
+{% for c in cuentas %}<tr class="{{ '' if c.activo else 'inactivo' }}"><td>{{ c.nombre }}</td><td>{{ c.moneda }}</td><td class="num">{{ c.minimo_c|dinero }}</td><td>{{ boton('cuentas', c) }}</td></tr>{% endfor %}</table>
+<form method="post" class="rejilla-form">{{ csrf() }}<input type="hidden" name="catalogo" value="cuentas"><label>Nombre<input name="nombre" required></label><label>Moneda<select name="moneda_id">{% for m in monedas %}<option value="{{ m.id }}">{{ m.codigo }}</option>{% endfor %}</select></label><label>Saldo mínimo<input name="minimo" value="0" required></label><button>Agregar</button></form></div>
+</div>
+{% endblock %}

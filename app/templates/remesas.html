@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import estado with context %}
+{% block titulo %}Remesas{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>Remesas</h2><a class="btn" href="{{ url_for('remesas.nueva') }}">+ Nueva remesa</a></div>
+<div class="caja"><form class="acciones">
+<label>Código o cliente<input name="q" value="{{ f.q }}"></label>
+<label>Estado<select name="estado"><option value="">Todos</option>{% for k,v in ESTADOS.items() %}<option value="{{ k }}" {{ 'selected' if f.estado==k }}>{{ v }}</option>{% endfor %}</select></label>
+<label>Desde<input type="date" name="desde" value="{{ f.desde }}"></label>
+<label>Hasta<input type="date" name="hasta" value="{{ f.hasta }}"></label>
+<button>Filtrar</button></form></div>
+<div class="caja tabla"><table><tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Corredor</th><th class="num">Envía</th><th class="num">Recibe</th><th>Estado</th></tr>
+{% for r in filas %}<tr><td><a href="{{ url_for('remesas.detalle', rid=r.id) }}">{{ r.codigo }}</a></td><td>{{ r.creado_en|fecha }}</td><td>{{ r.cliente }}</td><td>{{ r.pais_o }} → {{ r.pais_d }}</td><td class="num">{{ r.monto_c|dinero }} {{ r.mon_o }}</td><td class="num">{{ r.destino_c|dinero }} {{ r.mon_d }}</td><td>{{ estado(r.estado) }}</td></tr>
+{% else %}<tr><td colspan="7">No hay remesas con esos filtros.</td></tr>{% endfor %}</table>
+<p class="nota">Se muestran como máximo 200 registros.</p></div>
+{% endblock %}

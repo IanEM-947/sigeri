@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import estado with context %}
+{% block titulo %}Buscar{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>Resultados para «{{ q }}»</h2></div>
+<div class="caja"><h3>Remesas</h3>
+{% for r in remesas %}<p><a href="{{ url_for('remesas.detalle', rid=r.id) }}">{{ r.codigo }}</a> · {{ r.cliente }} · {{ r.creado_en|fecha }} {{ estado(r.estado) }}</p>
+{% else %}<p>No hay remesas con ese código o cliente.</p>{% endfor %}</div>
+<div class="caja"><h3>Clientes</h3>
+{% for c in clientes %}<p><a href="{{ url_for('clientes.detalle', cid=c.id) }}">{{ c.nombre }}</a> · {{ c.tipo_doc }} {{ c.num_doc }}</p>
+{% else %}<p>No hay clientes con ese nombre o documento.</p>{% endfor %}</div>
+{% endblock %}

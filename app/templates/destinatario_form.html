@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Destinatario{% endblock %}
+{% block contenido %}
+<h2>{{ 'Editar' if did else 'Nuevo' }} destinatario de {{ c.nombre }}</h2>
+<div class="caja"><form method="post" class="rejilla-form">{{ csrf() }}
+<label>Nombres y apellidos<input name="nombre" value="{{ d.nombre }}" required></label>
+<label>Documento de identidad<input name="documento" value="{{ d.documento }}" required></label>
+<label>País<select name="pais_id">{% for p in paises %}<option value="{{ p.id }}" {{ 'selected' if d.pais_id==p.id }}>{{ p.nombre }}</option>{% endfor %}</select></label>
+<label>Banco o medio de cobro<input name="banco" value="{{ d.banco }}" required></label>
+<label>Número de cuenta, teléfono o billetera<input name="cuenta" value="{{ d.cuenta }}" required></label>
+{% if did %}<label>Activo<input type="checkbox" name="activo" {{ 'checked' if d.activo }}></label>{% endif %}
+<button>Guardar</button></form></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seguimiento {{ r.codigo }} · SIGERI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body class="publico">
+<main id="seguimiento" data-url="{{ url_for('seguimiento.estado', codigo=r.codigo, clave=request.view_args.clave) }}" data-estado="{{ r.estado }}">
+ <span class="marca">SIGERI</span>
+ <p class="envivo"><i></i>En vivo · se actualiza solo</p>
+ <h1>Tu envío {{ r.codigo }}</h1>
+ <p class="ruta-pais"><b>{{ r.origen }}</b><span aria-hidden="true"></span><b>{{ r.destino }}</b></p>
+ {% if r.estado == 'anulada' %}
+ <div class="estado-grande anulada"><small>Estado</small><strong>Anulado</strong><p>Este envío se canceló. Si tienes dudas, comunícate con la agencia.</p></div>
+ {% else %}
+ <div class="estado-grande {{ r.estado }}"><small>Ahora está</small><strong>{{ ESTADOS[r.estado] }}</strong></div>
+ <ol class="recorrido vertical">{% for p in pasos %}<li class="{{ 'hecho' if loop.index0 <= actual }} {{ 'actual' if loop.index0 == actual }}">{{ p.nombre }}{% if p.fecha %}<small>{{ p.fecha|fecha }}</small>{% endif %}</li>{% endfor %}</ol>
+ {% endif %}
+ <p class="nota">Por tu seguridad, esta página no muestra nombres ni montos.</p>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

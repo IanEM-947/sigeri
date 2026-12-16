@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, estado with context %}
+{% block titulo %}{{ c.nombre }}{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>{{ c.nombre }}</h2><div class="acciones">
+<a class="btn sec" href="{{ url_for('clientes.formulario', cid=c.id) }}">Editar</a>
+{% if g.user.rol in ('administrador','operador') %}<form method="post" action="{{ url_for('clientes.alternar', cid=c.id) }}">{{ csrf() }}<button class="{{ 'rojo' if c.activo else 'verde' }}" data-confirmar="¿Confirma el cambio?">{{ 'Dar de baja' if c.activo else 'Reactivar' }}</button></form>{% endif %}
+</div></div>
+<div class="caja"><dl><dt>Documento</dt><dd>{{ c.tipo_doc }} {{ c.num_doc }}</dd><dt>Teléfono</dt><dd>{{ c.telefono or '—' }}</dd><dt>País</dt><dd>{{ c.pais }}</dd><dt>Referido por</dt><dd>{{ c.publicista or '—' }}</dd><dt>Frecuencia (90 días)</dt><dd><span class="etq">{{ frecuencia }}</span></dd><dt>Estado</dt><dd>{{ 'Activo' if c.activo else 'De baja' }}</dd></dl></div>
+<div class="caja tabla"><div class="barra"><h3>Destinatarios</h3><a class="btn mini" href="{{ url_for('clientes.destinatario', cid=c.id) }}">+ Agregar</a></div>
+<table><tr><th>Nombre</th><th>Documento</th><th>País</th><th>Banco / medio</th><th>Cuenta</th><th></th></tr>
+{% for d in destinatarios %}<tr class="{{ '' if d.activo else 'inactivo' }}"><td>{{ d.nombre }}</td><td>{{ d.documento }}</td><td>{{ d.pais }}</td><td>{{ d.banco }}</td><td>{{ d.cuenta }}</td><td><a href="{{ url_for('clientes.destinatario', cid=c.id, did=d.id) }}">Editar</a></td></tr>
+{% else %}<tr><td colspan="6">Sin destinatarios registrados.</td></tr>{% endfor %}</table></div>
+<div class="caja tabla"><h3>Historial de operaciones ({{ historial|length }})</h3>
+<table><tr><th>Código</th><th>Fecha</th><th>Destinatario</th><th class="num">Monto</th><th>Estado</th></tr>
+{% for r in historial %}<tr><td><a href="{{ url_for('remesas.detalle', rid=r.id) }}">{{ r.codigo }}</a></td><td>{{ r.creado_en|fecha }}</td><td>{{ r.destinatario }}</td><td class="num">{{ r.monto_c|dinero }} {{ r.mon_o }}</td><td>{{ estado(r.estado) }}</td></tr>
+{% else %}<tr><td colspan="5">Sin operaciones.</td></tr>{% endfor %}</table></div>
+{% endblock %}

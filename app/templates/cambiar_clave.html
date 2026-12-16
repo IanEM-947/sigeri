@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import csrf with context %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<h2>Cambiar contraseña</h2>
+{% if g.user.debe_cambiar %}<div class="msg warn">Está usando una contraseña temporal: cámbiela para continuar.</div>{% endif %}
+<div class="caja" style="max-width:420px"><form method="post" style="display:flex;flex-direction:column;gap:12px">{{ csrf() }}
+<label>Contraseña actual<input type="password" name="actual" required></label>
+<label>Contraseña nueva (8+ caracteres, letras y números)<input type="password" name="nueva" required minlength="8"></label>
+<label>Repetir contraseña nueva<input type="password" name="repetir" required></label>
+<button>Guardar</button></form></div>
+{% endblock %}

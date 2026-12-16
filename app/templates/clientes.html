@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+{% block contenido %}
+<div class="barra"><h2>Clientes</h2><a class="btn" href="{{ url_for('clientes.formulario') }}">+ Nuevo cliente</a></div>
+<div class="caja"><form class="acciones"><label>Buscar por nombre o documento<input name="q" value="{{ q }}"></label><button>Buscar</button></form></div>
+<div class="caja tabla"><table><tr><th>Nombre</th><th>Documento</th><th>País</th><th class="num">Operaciones</th><th>Última</th><th>Estado</th></tr>
+{% for c in filas %}<tr class="{{ '' if c.activo else 'inactivo' }}"><td><a href="{{ url_for('clientes.detalle', cid=c.id) }}">{{ c.nombre }}</a></td><td>{{ c.tipo_doc }} {{ c.num_doc }}</td><td>{{ c.pais }}</td><td class="num">{{ c.operaciones }}</td><td>{{ c.ultima|fecha }}</td><td>{{ 'Activo' if c.activo else 'De baja' }}</td></tr>
+{% else %}<tr><td colspan="6">No se encontraron clientes.</td></tr>{% endfor %}</table></div>
+{% endblock %}
