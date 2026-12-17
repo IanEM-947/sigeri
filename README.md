@@ -83,3 +83,4 @@ Proyecto del curso Gestión de Proyectos (070182), Universidad Nacional de Julia
 
 Integrante: Hugo Arturo Yancachajlla Larico — Apoyo en el diseño del frontend.
 Jefferson Omar Cartagena Quispe - 
+Younel Alvaro Churata Callata - 
