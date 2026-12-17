@@ -82,4 +82,4 @@ El video de la demostración (4 min 27 s, con voz) está en este mismo repositor
 Proyecto del curso Gestión de Proyectos (070182), Universidad Nacional de Juliaca, 2026-2.
 
 Integrante: Hugo Arturo Yancachajlla Larico — Apoyo en el diseño del frontend.
-
+Jefferson Omar Cartagena Quispe - 
